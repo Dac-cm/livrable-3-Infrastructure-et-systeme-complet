@@ -1,0 +1,308 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">⛰</span>
+    <div>
+      <h1>CAR-HMS</h1>
+      <small>Canadian Adventure & Recreation Hiking Management</small>
+    </div>
+  </div>
+
+  <div class="account">
+    @if (user) {
+      <span>{{ user.fullName || user.email }} · {{ user.role }}</span>
+      <button class="button secondary" (click)="logout()">Log out</button>
+    } @else {
+      <span class="muted">Guest access</span>
+    }
+  </div>
+</header>
+
+<main class="container">
+  <section class="welcome">
+    <div>
+      <p class="eyebrow">EXPLORE THE OUTDOORS</p>
+      <h2>Find your next adventure.</h2>
+      <p>Discover hikes, connect with fellow hikers, and manage your outdoor experiences.</p>
+    </div>
+    <div class="welcome-symbol">🌲</div>
+  </section>
+
+  @if (message) {
+    <div class="notice success">{{ message }}</div>
+  }
+  @if (error) {
+    <div class="notice error">{{ error }}</div>
+  }
+
+  @if (!user) {
+    <section class="panel auth-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR ACCOUNT</p>
+          <h2>Welcome to CAR-HMS</h2>
+        </div>
+      </div>
+
+      @if (!showRegistration) {
+        <form (ngSubmit)="login()" class="form-grid">
+          <label>
+            Email
+            <input type="email" name="loginEmail" [(ngModel)]="loginEmail" required>
+          </label>
+          <label>
+            Password
+            <input type="password" name="loginPassword" [(ngModel)]="loginPassword" required>
+          </label>
+          <button class="button primary" type="submit">Log in</button>
+          <button class="button text-button" type="button" (click)="showRegistration = true">
+            Create an account
+          </button>
+        </form>
+      } @else {
+        <form (ngSubmit)="register()" class="form-grid two-columns">
+          <label>Invitation code
+            <input name="invitationCode" [(ngModel)]="registration.invitationCode" required>
+          </label>
+          <label>Email
+            <input type="email" name="regEmail" [(ngModel)]="registration.email" required>
+          </label>
+          <label>Password
+            <input type="password" name="regPassword" [(ngModel)]="registration.password" required minlength="8">
+          </label>
+          <label>First name
+            <input name="firstName" [(ngModel)]="registration.firstName" required>
+          </label>
+          <label>Last name
+            <input name="lastName" [(ngModel)]="registration.lastName" required>
+          </label>
+          <label>Phone
+            <input name="phone" [(ngModel)]="registration.phone" required>
+          </label>
+          <label>Address
+            <input name="address" [(ngModel)]="registration.address" required>
+          </label>
+          <label>Date of birth
+            <input type="date" name="dateOfBirth" [(ngModel)]="registration.dateOfBirth" required>
+          </label>
+          <label>Emergency contact name
+            <input name="emergencyContactName" [(ngModel)]="registration.emergencyContactName" required>
+          </label>
+          <label>Emergency contact phone
+            <input name="emergencyContactPhone" [(ngModel)]="registration.emergencyContactPhone" required>
+          </label>
+          <label>Skill level
+            <select name="skillLevel" [(ngModel)]="registration.skillLevel">
+              <option value="BEGINNER">Beginner</option>
+              <option value="INTERMEDIATE">Intermediate</option>
+              <option value="ADVANCED">Advanced</option>
+            </select>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" name="liabilityWaiverAccepted" [(ngModel)]="registration.liabilityWaiverAccepted" required>
+            I accept the liability waiver
+          </label>
+          <label class="check-label">
+            <input type="checkbox" name="guardianAcceptance" [(ngModel)]="registration.guardianAcceptance">
+            Guardian acceptance (if applicable)
+          </label>
+          <label>Guardian name (if applicable)
+            <input name="guardianName" [(ngModel)]="registration.guardianName">
+          </label>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Register</button>
+            <button class="button secondary" type="button" (click)="showRegistration = false">Back to login</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">DISCOVER</p>
+        <h2>Available hikes</h2>
+      </div>
+      <button class="button secondary" (click)="loadHikes()">Refresh</button>
+    </div>
+
+    @if (hikes.length === 0) {
+      <p class="muted">No open hikes are currently available.</p>
+    } @else {
+      <div class="hike-grid">
+        @for (hike of hikes; track hike.hikeId) {
+          <article class="hike-card">
+            <div class="hike-card-top">
+              <span class="tag">OPEN HIKE</span>
+              <span class="places">{{ hike.remainingPlaces }} places left</span>
+            </div>
+            <h3>{{ hike.title }}</h3>
+            <p class="trail-name">{{ hike.trailName }}</p>
+            <div class="hike-details">
+              <span>📅 {{ hike.date }}</span>
+              <span>🕒 {{ hike.startTime }}</span>
+              <span>👤 {{ hike.organizerName }}</span>
+            </div>
+            @if (user) {
+              <button class="button secondary full-width" (click)="cancelSignup(hike)">
+                Cancel my signup
+              </button>
+              <label>
+                Cancellation reason (organizer/admin)
+                <input
+                  type="text"
+                  [name]="'cancelReason-' + hike.hikeId"
+                  [(ngModel)]="cancelReason"
+                  placeholder="Reason for cancelling this hike">
+              </label>
+              <button class="button secondary full-width" (click)="cancelHike(hike)">
+                Cancel this hike
+              </button>
+            }
+
+            @if (user && hike.remainingPlaces > 0) {
+              <button class="button primary full-width" (click)="signUp(hike)">Sign up</button>
+            } @else if (!user) {
+              <p class="muted small">Log in to sign up for this hike.</p>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  @if (user && user.role === 'HIKER') {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ORGANIZER TOOLS</p>
+          <h2>Create a hike</h2>
+        </div>
+      </div>
+      <h3>Update my profile</h3>
+      <form class="form-grid two-columns" (ngSubmit)="updateProfile()">
+        <label>First name
+          <input name="profileFirstName" [(ngModel)]="profile.firstName">
+        </label>
+        <label>Last name
+          <input name="profileLastName" [(ngModel)]="profile.lastName">
+        </label>
+        <label>Phone
+          <input name="profilePhone" [(ngModel)]="profile.phone">
+        </label>
+        <label>Address
+          <input name="profileAddress" [(ngModel)]="profile.address">
+        </label>
+        <label>Emergency contact name
+          <input name="profileEmergencyName" [(ngModel)]="profile.emergencyContactName">
+        </label>
+        <label>Emergency contact phone
+          <input name="profileEmergencyPhone" [(ngModel)]="profile.emergencyContactPhone">
+        </label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Save profile</button>
+        </div>
+      </form>
+
+      <h3>Create a hike</h3>
+      <form class="form-grid two-columns" (ngSubmit)="createHike()">
+        <label>Trail
+          <select name="trailId" [(ngModel)]="hikeForm.trailId">
+            @for (trail of trails; track trail.id) {
+              <option [value]="trail.id">{{ trail.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Hike title
+          <input name="hikeTitle" [(ngModel)]="hikeForm.title" required>
+        </label>
+        <label>Description
+          <textarea name="description" [(ngModel)]="hikeForm.description" required></textarea>
+        </label>
+        <label>Date
+          <input type="date" name="hikeDate" [(ngModel)]="hikeForm.date" required>
+        </label>
+        <label>Start time
+          <input type="time" name="startTime" [(ngModel)]="hikeForm.startTime" required>
+        </label>
+        <label>Duration (minutes)
+          <input type="number" name="duration" [(ngModel)]="hikeForm.durationMinutes" min="1" required>
+        </label>
+        <label>Registration deadline
+          <input type="datetime-local" name="deadline" [(ngModel)]="hikeForm.registrationDeadline" required>
+        </label>
+        <label>Capacity
+          <input type="number" name="capacity" [(ngModel)]="hikeForm.capacity" min="1" required>
+        </label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Create hike</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (user && user.role === 'ADMIN') {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ADMINISTRATION</p>
+          <h2>Trail usage report</h2>
+          <p class="muted">Administrator scheduler controls — trigger scheduled jobs during testing and demonstrations.</p>
+          <div class="form-actions">
+            <button class="button secondary" type="button" (click)="closeExpiredHikes()">
+              Process expired registrations
+            </button>
+            <button class="button secondary" type="button" (click)="sendTomorrowReminders()">
+              Send tomorrow's reminders
+            </button>
+          </div>
+          <p class="muted">Review hike activity over a selected period.</p>
+        </div>
+      </div>
+      <form class="form-grid three-columns" (ngSubmit)="loadReport()">
+        <label>Trail
+          <select name="reportTrail" [(ngModel)]="reportTrailId">
+            @for (trail of trails; track trail.id) {
+              <option [value]="trail.id">{{ trail.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Start date
+          <input type="date" name="reportStart" [(ngModel)]="reportStartDate" required>
+        </label>
+        <label>End date
+          <input type="date" name="reportEnd" [(ngModel)]="reportEndDate" required>
+        </label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Generate report</button>
+        </div>
+      </form>
+
+      @if (report) {
+        <div class="report-results">
+          <h3>{{ report.trailName }}</h3>
+          <p class="muted">{{ report.startDate }} to {{ report.endDate }}</p>
+          <div class="stats-grid">
+            <div class="stat">
+              <strong>{{ report.numberOfHikes }}</strong>
+              <span>Total hikes</span>
+            </div>
+            <div class="stat">
+              <strong>{{ report.numberOfParticipants }}</strong>
+              <span>Participants</span>
+            </div>
+            <div class="stat">
+              <strong>{{ report.numberOfCancelledHikes }}</strong>
+              <span>Cancelled hikes</span>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</main>
+
+<footer>
+  <span>CAR-HMS · Hiking management system</span>
+  <span>Explore responsibly. Leave no trace.</span>
+</footer>

@@ -3,6 +3,7 @@ package ca.uottawa.car_hms.domain.hikes.facade
 import ca.uottawa.car_hms.domain.hikes.core.HikeCreationData
 import ca.uottawa.car_hms.domain.hikes.core.HikeDetails
 import java.time.LocalDateTime
+import java.time.LocalDate
 
 /** Façade du sous-domaine Randonnées. */
 interface HikeFacade {
@@ -18,4 +19,6 @@ interface HikeFacade {
     fun isRegistrationOpen(hikeId: String, now: LocalDateTime): Boolean
     fun getHike(hikeId: String): HikeDetails?
     fun findOpenHikes(): List<HikeDetails>
+    fun findHikesDueForClosure(now: LocalDateTime): List<HikeDetails>
+    fun findHikesOnDate(date: LocalDate): List<HikeDetails>
 }

@@ -22,18 +22,74 @@ class RegistrationFacadeImpl(
     override fun hasActiveRegistration(hikeId: String, hikerId: String): Boolean =
         findActive(hikeId, hikerId) != null
 
-    override fun signUp(hikeId: String, hikerId: String, placeAvailable: Boolean, now: LocalDateTime): SignUpResult {
-        val status = if (placeAvailable) RegistrationStatus.CONFIRMED else RegistrationStatus.WAITLISTED
-        val registration = registrationFactory.createRegistration(hikeId, hikerId, status, now)
-        registrationRepository.save(registration)
-        if (placeAvailable) {
-            eventEmitter.emit(RegistrationConfirmed(registration.id, hikeId, hikerId, now))
-            return SignUpResult(registration.id, confirmed = true, waitlistPosition = null)
-        }
-        val position = waitlist(hikeId).indexOfFirst { it.id == registration.id } + 1
-        eventEmitter.emit(HikerWaitlisted(registration.id, hikeId, hikerId, position, now))
-        return SignUpResult(registration.id, confirmed = false, waitlistPosition = position)
+
+override fun signUp(
+    hikeId: String,
+    hikerId: String,
+    placeAvailable: Boolean,
+    now: LocalDateTime
+): SignUpResult {
+    val status = if (placeAvailable) {
+        RegistrationStatus.CONFIRMED
+    } else {
+        RegistrationStatus.WAITLISTED
     }
+
+    val existing = registrationRepository.findByHikeId(hikeId)
+        .firstOrNull { it.hikerId == hikerId }
+
+    val registration = when {
+        existing == null -> {
+            registrationFactory.createRegistration(hikeId, hikerId, status, now)
+        }
+
+        existing.isActive() -> {
+            val position = if (existing.isWaitlisted()) {
+                waitlist(hikeId).indexOfFirst { it.id == existing.id } + 1
+            } else {
+                null
+            }
+
+            return SignUpResult(
+                existing.id,
+                confirmed = existing.isConfirmed(),
+                waitlistPosition = position
+            )
+        }
+
+        else -> {
+            existing.reactivate(status, now)
+            existing
+        }
+    }
+
+    registrationRepository.save(registration)
+
+    if (placeAvailable) {
+        eventEmitter.emit(
+            RegistrationConfirmed(registration.id, hikeId, hikerId, now)
+        )
+        return SignUpResult(
+            registration.id,
+            confirmed = true,
+            waitlistPosition = null
+        )
+    }
+
+    val position = waitlist(hikeId)
+        .indexOfFirst { it.id == registration.id } + 1
+
+    eventEmitter.emit(
+        HikerWaitlisted(registration.id, hikeId, hikerId, position, now)
+    )
+
+    return SignUpResult(
+        registration.id,
+        confirmed = false,
+        waitlistPosition = position
+    )
+}
+
 
     override fun cancelRegistration(hikeId: String, hikerId: String): RegistrationStatus? {
         val registration = findActive(hikeId, hikerId) ?: return null

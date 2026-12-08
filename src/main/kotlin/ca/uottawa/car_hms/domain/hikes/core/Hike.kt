@@ -55,16 +55,56 @@ class Hike(
         return true
     }
 
-    fun cancel(cancelledBy: String, reason: String, now: LocalDateTime): Boolean {
-        if (status == HikeStatus.CANCELLED || status == HikeStatus.COMPLETED) return false
-        if (hasStarted(now) || reason.isBlank()) return false
-        cancellationReason = reason
-        transitionTo(HikeStatus.CANCELLED, cancelledBy, now)
-        return true
-    }
+
+fun cancel(cancelledBy: String, reason: String, now: LocalDateTime): Boolean {
+    if (status == HikeStatus.CANCELLED || status == HikeStatus.COMPLETED) return false
+    if (hasStarted(now) || reason.isBlank()) return false
+
+    cancellationReason = reason
+    capacity = capacity.copy(taken = 0)
+    transitionTo(HikeStatus.CANCELLED, cancelledBy, now)
+    return true
+}
+
 
     private fun transitionTo(newStatus: HikeStatus, changedBy: String, at: LocalDateTime) {
         transitions.add(StatusTransition(status, newStatus, changedBy, at))
         status = newStatus
+    }
+    companion object {
+        fun reconstitute(
+            id: String,
+            title: String,
+            description: String,
+            trail: TrailSnapshot,
+            organizerId: String,
+            schedule: HikeSchedule,
+            registrationDeadline: LocalDateTime,
+            capacity: Capacity,
+            createdAt: LocalDateTime,
+            status: HikeStatus,
+            cancellationReason: String?,
+            statusHistory: List<StatusTransition>
+        ): Hike {
+            val hike = Hike(
+                id = id,
+                title = title,
+                description = description,
+                trail = trail,
+                organizerId = organizerId,
+                schedule = schedule,
+                registrationDeadline = registrationDeadline,
+                capacity = capacity,
+                createdAt = createdAt
+            )
+
+            hike.status = status
+            hike.cancellationReason = cancellationReason
+
+            hike.transitions.clear()
+            hike.transitions.addAll(statusHistory)
+
+            return hike
+        }
     }
 }

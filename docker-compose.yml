@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: car-hms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: car_hms
+      POSTGRES_USER: carhms
+      POSTGRES_PASSWORD: carhms
+    ports:
+      - "5432:5432"
+    volumes:
+      - car_hms_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carhms -d car_hms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: car-hms-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/car_hms
+      DB_USERNAME: carhms
+      DB_PASSWORD: carhms
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    ports:
+      - "8081:8081"
+
+volumes:
+  car_hms_data:

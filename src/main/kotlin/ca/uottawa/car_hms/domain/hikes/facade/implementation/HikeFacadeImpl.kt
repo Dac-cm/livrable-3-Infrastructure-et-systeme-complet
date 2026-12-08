@@ -15,6 +15,7 @@ import ca.uottawa.car_hms.domain.hikes.factories.HikeFactory
 import ca.uottawa.car_hms.domain.hikes.repositories.HikeRepository
 import ca.uottawa.car_hms.domain.hikes.services.HikeCreationPolicy
 import java.time.LocalDateTime
+import java.time.LocalDate
 
 class HikeFacadeImpl(
     private val hikeFactory: HikeFactory,
@@ -73,6 +74,21 @@ class HikeFacadeImpl(
             .filter { it.status == HikeStatus.OPEN }
             .sortedBy { it.schedule.startsAt() }
             .map { toDetails(it) }
+
+    override fun findHikesDueForClosure(now: LocalDateTime): List<HikeDetails> =
+        hikeRepository.findAll()
+        .filter {
+            (it.status == HikeStatus.OPEN || it.status == HikeStatus.FULL) &&
+                !it.registrationDeadline.isAfter(now)
+        }
+        .sortedBy { it.schedule.startsAt() }
+        .map { toDetails(it) }
+
+    override fun findHikesOnDate(date: LocalDate): List<HikeDetails> =
+        hikeRepository.findAll()
+        .filter { it.schedule.date == date }
+        .sortedBy { it.schedule.startsAt() }
+        .map { toDetails(it) }
 
     private fun toDetails(hike: Hike) = HikeDetails(
         hikeId = hike.id,
