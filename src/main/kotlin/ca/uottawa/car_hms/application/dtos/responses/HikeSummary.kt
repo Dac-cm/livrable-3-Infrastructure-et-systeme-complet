@@ -11,6 +11,7 @@ data class HikeSummary(
     val startTime: LocalTime,
     val trailName: String,
     val organizerName: String,
+    val organizerId: String,
     val remainingPlaces: Int,
     /** Null pour un visiteur ; pour un randonneur connecté, indique si la randonnée convient à son niveau. */
     val matchesSkillLevel: Boolean?

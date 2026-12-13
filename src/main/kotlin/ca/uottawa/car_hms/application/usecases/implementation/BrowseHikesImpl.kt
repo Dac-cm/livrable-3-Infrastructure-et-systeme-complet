@@ -26,6 +26,7 @@ class BrowseHikesImpl(
                     startTime = hike.startTime,
                     trailName = hike.trailName,
                     organizerName = hikerFacade.getFullName(hike.organizerId) ?: "",
+                    organizerId = hike.organizerId,
                     remainingPlaces = hike.remainingPlaces,
                     matchesSkillLevel = hikerId?.let { hikerFacade.canJoinHike(it, hike.difficulty) }
                 )

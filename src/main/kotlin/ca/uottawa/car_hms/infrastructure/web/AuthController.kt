@@ -1,5 +1,7 @@
 package ca.uottawa.car_hms.infrastructure.web
 
+import ca.uottawa.car_hms.domain.common.DifficultyLevel
+import java.time.LocalDate
 import ca.uottawa.car_hms.application.dtos.queries.AuthenticateHikerRequest
 import ca.uottawa.car_hms.application.usecases.AuthenticateHiker
 import ca.uottawa.car_hms.domain.hikers.facade.HikerFacade
@@ -56,7 +58,12 @@ class AuthController(
                 "hikerId" to hikerId,
                 "email" to hikerFacade.getEmail(hikerId),
                 "fullName" to hikerFacade.getFullName(hikerId),
-                "role" to role
+                "role" to role,
+            "isOrganizer" to hikerFacade.canLeadHike(
+                hikerId,
+                LocalDate.now(),
+                DifficultyLevel.EASY
+            )
             )
         )
     }

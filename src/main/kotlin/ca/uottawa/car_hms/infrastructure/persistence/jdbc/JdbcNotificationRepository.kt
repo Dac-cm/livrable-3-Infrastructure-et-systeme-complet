@@ -29,6 +29,26 @@ class JdbcNotificationRepository(
         }
     }
 
+    override fun findByRecipientEmail(email: String): List<Notification> {
+        return jdbcTemplate.query(
+            """
+            SELECT id, recipient_email, subject, body
+            FROM notifications
+            WHERE LOWER(recipient_email) = LOWER(?)
+            ORDER BY created_at DESC
+            """.trimIndent(),
+            { rs, _ ->
+                Notification(
+                    id = rs.getString("id"),
+                    recipientEmail = rs.getString("recipient_email"),
+                    subject = rs.getString("subject"),
+                    body = rs.getString("body")
+                )
+            },
+            email
+        )
+    }
+
     override fun save(notification: Notification): Notification {
         jdbcTemplate.update(
             """

@@ -68,6 +68,9 @@ class NotificationRepositoryStub : NotificationRepository {
     private val notifications = LinkedHashMap<String, Notification>()
 
     override fun findPending(): List<Notification> = notifications.values.filter { it.isPending() }
+    override fun findByRecipientEmail(email: String): List<Notification> =
+        notifications.values.filter { it.recipientEmail.equals(email, ignoreCase = true) }
+
     override fun save(notification: Notification): Notification {
         notifications[notification.id] = notification
         return notification

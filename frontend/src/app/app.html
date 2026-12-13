@@ -147,17 +147,19 @@
               <button class="button secondary full-width" (click)="cancelSignup(hike)">
                 Cancel my signup
               </button>
-              <label>
-                Cancellation reason (organizer/admin)
-                <input
-                  type="text"
-                  [name]="'cancelReason-' + hike.hikeId"
-                  [(ngModel)]="cancelReason"
-                  placeholder="Reason for cancelling this hike">
-              </label>
-              <button class="button secondary full-width" (click)="cancelHike(hike)">
-                Cancel this hike
-              </button>
+              @if (user.role === 'ADMIN' || hike.organizerId === user.hikerId) {
+                <label>
+                  Cancellation reason
+                  <input
+                    type="text"
+                    [name]="'cancelReason-' + hike.hikeId"
+                    [(ngModel)]="cancelReason"
+                    placeholder="Reason for cancelling this hike">
+                </label>
+                <button class="button secondary full-width" (click)="cancelHike(hike)">
+                  Cancel this hike
+                </button>
+              }
             }
 
             @if (user && hike.remainingPlaces > 0) {
@@ -171,7 +173,35 @@
     }
   </section>
 
-  @if (user && user.role === 'HIKER') {
+  @if (user) {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR ACCOUNT</p>
+          <h2>Notifications & reminders</h2>
+          <p class="muted">Hike reminders and weather information for your account.</p>
+        </div>
+        <button class="button secondary" type="button" (click)="loadNotifications()">
+          Refresh
+        </button>
+      </div>
+
+      @if (notifications.length === 0) {
+        <p class="muted">You have no notifications yet.</p>
+      } @else {
+        <div class="notification-list">
+          @for (notification of notifications; track notification.id) {
+            <article class="notification-card">
+              <h3>{{ notification.subject }}</h3>
+              <p class="notification-body">{{ notification.body }}</p>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (user && (user.isOrganizer || user.role === 'ADMIN')) {
     <section class="panel">
       <div class="section-heading">
         <div>

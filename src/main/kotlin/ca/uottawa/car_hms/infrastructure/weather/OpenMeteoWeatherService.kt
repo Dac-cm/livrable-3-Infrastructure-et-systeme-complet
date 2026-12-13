@@ -5,12 +5,18 @@ import ca.uottawa.car_hms.application.services.WeatherForecast
 import ca.uottawa.car_hms.application.services.WeatherService
 import ca.uottawa.car_hms.application.services.WeatherServiceUnavailableException
 import org.springframework.stereotype.Service
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.ObjectMapper
 import java.time.LocalDate
 
 @Service
-class OpenMeteoWeatherService : WeatherService {
+class OpenMeteoWeatherService(
+    @Value("\${app.weather.geocoding-host:geocoding-api.open-meteo.com}")
+    private val geocodingHost: String,
+    @Value("\${app.weather.forecast-host:api.open-meteo.com}")
+    private val forecastHost: String
+) : WeatherService {
 
     private val restClient = RestClient.create()
     private val objectMapper = ObjectMapper()
@@ -78,7 +84,7 @@ class OpenMeteoWeatherService : WeatherService {
             .uri { builder ->
                 builder
                     .scheme("https")
-                    .host("geocoding-api.open-meteo.com")
+                    .host(geocodingHost)
                     .path("/v1/search")
                     .queryParam("name", location)
                     .queryParam("count", 1)
@@ -121,7 +127,7 @@ class OpenMeteoWeatherService : WeatherService {
         .uri { builder ->
             builder
                 .scheme("https")
-                .host("api.open-meteo.com")
+                .host(forecastHost)
                 .path("/v1/forecast")
                 .queryParam("latitude", latitude)
                 .queryParam("longitude", longitude)

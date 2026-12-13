@@ -8,4 +8,5 @@ interface NotificationFacade {
      * @return true si le courriel a été livré, false s'il a été conservé.
      */
     fun notify(recipientEmail: String, subject: String, body: String): Boolean
+    fun findForRecipient(email: String): List<ca.uottawa.car_hms.domain.notifications.core.Notification>
 }

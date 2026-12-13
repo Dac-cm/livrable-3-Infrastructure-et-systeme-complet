@@ -6,6 +6,7 @@ import {
   CarHmsApiService,
   User,
   Hike,
+  HikerNotification,
   TrailUsageReport,
   RegisterRequest,
   CreateHikeRequest,
@@ -22,6 +23,7 @@ import {
 export class App implements OnInit {
   user: User | null = null;
   hikes: Hike[] = [];
+  notifications: HikerNotification[] = [];
   report: TrailUsageReport | null = null;
 
   loading = false;
@@ -89,6 +91,7 @@ export class App implements OnInit {
       next: user => {
         this.user = user;
         this.loadHikes();
+        this.loadNotifications();
       },
       error: () => this.loadHikes()
     });
@@ -102,6 +105,7 @@ export class App implements OnInit {
     }).subscribe({
       next: user => {
         this.user = user;
+        this.loadNotifications();
         this.loginPassword = '';
         this.message = 'Login successful.';
         this.loadHikes();
@@ -114,6 +118,7 @@ export class App implements OnInit {
     this.api.logout().subscribe({
       next: () => {
         this.user = null;
+        this.notifications = [];
         this.report = null;
         this.message = 'You have been logged out.';
         this.loadHikes();
@@ -142,6 +147,18 @@ export class App implements OnInit {
     this.api.browseHikes().subscribe({
       next: hikes => this.hikes = hikes,
       error: err => this.showError(err, 'Could not load hikes.')
+    });
+  }
+
+  loadNotifications(): void {
+    if (!this.user) {
+      this.notifications = [];
+      return;
+    }
+
+    this.api.getNotifications().subscribe({
+      next: notifications => this.notifications = notifications,
+      error: err => this.showError(err, 'Could not load your notifications.')
     });
   }
 

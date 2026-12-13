@@ -355,3 +355,30 @@ footer {
     padding: 20px;
   }
 }
+
+.notification-list {
+  display: grid;
+  gap: 14px;
+}
+
+.notification-card {
+  padding: 18px;
+  border: 1px solid #dce8df;
+  border-left: 4px solid #527d61;
+  border-radius: 10px;
+  background: #fbfcfb;
+}
+
+.notification-card h3 {
+  margin: 0 0 12px;
+  color: #20382e;
+  font-size: 16px;
+}
+
+.notification-body {
+  margin: 0;
+  color: #53665a;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+}

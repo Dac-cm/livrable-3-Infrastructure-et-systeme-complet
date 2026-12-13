@@ -16,6 +16,8 @@ class NotificationFacadeImpl(
     private val eventEmitter: DomainEventEmitter
 ) : NotificationFacade {
 
+    override fun findForRecipient(email: String) = notificationRepository.findByRecipientEmail(email)
+
     override fun notify(recipientEmail: String, subject: String, body: String): Boolean {
         val notification = notificationFactory.createNotification(recipientEmail, subject, body)
         return try {

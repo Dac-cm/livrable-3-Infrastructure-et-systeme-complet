@@ -1,6 +1,8 @@
 package ca.uottawa.car_hms.application.usecases.implementation
 
 import ca.uottawa.car_hms.application.dtos.queries.AuthenticateHikerRequest
+import ca.uottawa.car_hms.domain.common.DifficultyLevel
+import java.time.LocalDate
 import ca.uottawa.car_hms.application.dtos.responses.AuthenticatedHiker
 import ca.uottawa.car_hms.application.services.AuthorizationService
 import ca.uottawa.car_hms.application.services.HikerCredentialService
@@ -29,7 +31,12 @@ class AuthenticateHikerImpl(
                 "ADMIN"
             } else {
                 "HIKER"
-            }
+            },
+            isOrganizer = hikerFacade.canLeadHike(
+                hikerId,
+                LocalDate.now(),
+                DifficultyLevel.EASY
+            )
         )
     }
 }

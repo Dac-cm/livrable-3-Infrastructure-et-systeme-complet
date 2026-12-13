@@ -27,13 +27,14 @@ import ca.uottawa.car_hms.domain.trails.repositories.TrailRepository
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.time.Clock
+import java.time.ZoneId
 
 @Configuration
 class ApplicationConfiguration {
 
     // Shared system clock
     @Bean
-    fun clock(): Clock = Clock.systemDefaultZone()
+    fun clock(): Clock = Clock.system(ZoneId.of("America/Toronto"))
 
     // -----------------------------------------------------
     // DOMAIN FACADES
@@ -208,6 +209,13 @@ class ApplicationConfiguration {
             trailFacade,
             reportService
         )
+
+    @Bean
+    fun getHikerNotifications(
+        hikerFacade: HikerFacade,
+        notificationFacade: NotificationFacade
+    ): GetHikerNotifications =
+        GetHikerNotificationsImpl(hikerFacade, notificationFacade)
 
     @Bean
     fun sendHikeReminder(

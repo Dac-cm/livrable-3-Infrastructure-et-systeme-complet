@@ -38,4 +38,4 @@ COPY --from=backend-build /app/app.jar ./app.jar
 
 EXPOSE 8081
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-Duser.timezone=America/Toronto", "-jar", "/app/app.jar"]

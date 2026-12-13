@@ -7,6 +7,7 @@ export interface User {
   email: string;
   fullName: string | null;
   role: string;
+  isOrganizer: boolean;
 }
 
 export interface Hike {
@@ -16,8 +17,15 @@ export interface Hike {
   startTime: string;
   trailName: string;
   organizerName: string;
+  organizerId: string;
   remainingPlaces: number;
   matchesSkillLevel: boolean | null;
+}
+
+export interface HikerNotification {
+  id: string;
+  subject: string;
+  body: string;
 }
 
 export interface TrailUsageReport {
@@ -105,6 +113,13 @@ export class CarHmsApiService {
     return this.http.post<{ hikerId: string }>(
       `${this.baseUrl}/hikers`,
       request
+    );
+  }
+
+  getNotifications(): Observable<HikerNotification[]> {
+    return this.http.get<HikerNotification[]>(
+      `${this.baseUrl}/notifications`,
+      { withCredentials: true }
     );
   }
 

@@ -31,5 +31,8 @@ server:
   port: 8081
 
 app:
+  weather:
+    geocoding-host: ${WEATHER_GEOCODING_HOST:geocoding-api.open-meteo.com}
+    forecast-host: ${WEATHER_FORECAST_HOST:api.open-meteo.com}
   mail:
     from: ${SMTP_FROM:}
